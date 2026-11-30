@@ -119,6 +119,10 @@ figure.addEventListener('mouseleave', () => {
       .vr-panel { position: fixed; z-index: 10; top: 16px; right: 16px; width: 390px; max-height: calc(100vh - 32px); overflow: auto; padding: 19px; background: #f5fafcf5; border: 1px solid #bedad8; border-radius: 12px; box-shadow: 0 10px 30px #17314930; }
       .vr-panel h1 { margin: 0 0 5px; font-size: 24px; line-height: 1.2; }
       .vr-panel p { margin: 0 0 12px; font-size: 14px; line-height: 1.4; }
+      .vr-beacon-link { display: flex; clear: both; align-items: center; gap: 10px; min-height: 44px; margin: 10px 0 12px; padding: 0 14px; border-radius: 7px; background: #145d66; color: white; text-decoration: none; font-weight: 700; }
+      .vr-beacon-link:hover { background: #104b52; }
+      .vr-beacon-link:focus-visible { outline: 3px solid #bc7515; outline-offset: 2px; }
+      .vr-beacon-link span:last-child { margin-left: auto; }
       .vr-panel h2 { margin: 16px 0 9px; font-size: 15px; }
       .vr-objects, .vr-actions, .vr-add { display: flex; gap: 6px; }
       .vr-objects { flex-wrap: wrap; max-height: 128px; overflow: auto; }
@@ -167,6 +171,7 @@ figure.addEventListener('mouseleave', () => {
     panel.innerHTML = `
       <button type="button" class="vr-toggle" aria-expanded="true">Сховати</button>
       <h1>Просторова сцена</h1>
+      <a class="vr-beacon-link" href="beacon/index.html" target="_blank" rel="noopener"><span aria-hidden="true">🚨</span> Режим «Сигнальний маяк» <span aria-hidden="true">↗</span></a>
       <p>Пересувай фігури мишкою та змінюй їхні розміри, поворот і колір у панелі.</p>
       <h2>Об’єкти</h2><div class="vr-objects" role="group" aria-label="Вибір об’єкта"></div>
       <div class="vr-add"><select aria-label="Фігура для додавання" data-add-kind>

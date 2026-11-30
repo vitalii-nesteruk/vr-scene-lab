@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сигнальний маяк · VR Scene Lab</title>
+  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+  <script defer src="beacon.js"></script>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #f4f7f6; color: #19373d; font: 1rem/1.5 system-ui, sans-serif }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, 360px); min-height: 100vh }
+    a-scene { display: block; height: 100vh; position: sticky; top: 0 }
+    aside { padding: 1.5rem }
+    h1 { line-height: 1.15; margin: 1rem 0 }
+    output { display: block; font-weight: 700 }
+    label { display: flex; gap: .6rem; align-items: center; margin: .7rem 0 }
+    a { color: #146574 }
+    button, summary { cursor: pointer; font: inherit }
+    button { background: #195d69; color: white; border: 0; border-radius: .4rem; padding: .5rem 1rem }
+    pre { overflow: auto; padding: .8rem; background: #153039; color: #ecf6ef; border-radius: .4rem }
+    @media (max-width: 740px) { main { display: block } a-scene { position: relative; height: 45vh } }
+  </style>
+</head>
+<body>
+  <main>
+    <a-scene embedded vr-mode-ui="enabled: false" cursor="rayOrigin: mouse" raycaster="objects: #lamp">
+      <a-sky color="#CBDFE8"></a-sky>
+      <a-plane rotation="-90 0 0" width="200" height="200" color="#5997A0"></a-plane>
+      <a-cylinder position="0 0.1 -5" radius="1.25" height="0.2" color="#657779"></a-cylinder>
+      <a-cone position="0 1.05 -5" radius-bottom="0.65" radius-top="0.43" height="1.7" color="#FFF0CD"></a-cone>
+      <a-cylinder position="0 1.2 -5" radius="0.56" height="0.32" color="#C45841"></a-cylinder>
+      <a-cylinder position="0 1.95 -5" radius="0.64" height="0.14" color="#28444B"></a-cylinder>
+      <a-sphere id="lamp" position="0 2.4 -5" radius="0.4" color="#344450" material="shader: flat"></a-sphere>
+      <a-camera wasd-controls="enabled: false"></a-camera>
+    </a-scene>
+    <aside>
+      <a href="../index.html">До редактора сцени</a>
+      <h1>Сигнальний маяк</h1>
+      <p>Клацни по круглій лампі на верхівці маяка. Щоб озирнутися, затисни ліву кнопку миші на вільному місці сцени й потягни.</p>
+      <output id="state" aria-live="polite">Лампу вимкнено</output>
+      <p><button id="toggle" type="button" disabled>Перемкнути лампу</button></p>
+      <label>Колір увімкненої лампи <input id="on-color" type="color" value="#ffcb42"></label>
+      <label>Колір вимкненої лампи <input id="off-color" type="color" value="#344450"></label>
+      <label><input id="pulse" type="checkbox"> Пульсація під час світіння</label>
+      <details open><summary>Досліди стан</summary>
+        <ol><li>Увімкни лампу й відведи курсор. Клік уже завершився. Який стан зберігся?</li>
+        <li>Від поточного стану передбач результат трьох кліків поспіль. Перевір свій прогноз.</li>
+        <li>Обери кольори двох сигналів. Увімкни пульсацію й перевір, коли вона припиняється.</li></ol>
+      </details>
+      <details><summary>Ще три короткі вправи</summary>
+        <ol>
+          <li><strong>Два пульти.</strong> Почни з вимкненої лампи. Клацни по ній у сцені, а потім натисни «Перемкнути лампу» на панелі. Повтори у зворотному порядку. Чи має значення, де ти натискаєш?</li>
+          <li><strong>Зміна варти.</strong> Увімкни маяк і відверни камеру, щоб він зник з поля зору. Один раз натисни «Перемкнути лампу». Передбач, що побачиш, і поверни камеру назад.</li>
+          <li><strong>Сигнал у тумані.</strong> Задай обом станам однаковий колір. Як розпізнати увімкнений маяк, якщо бачиш лише сцену? Знайди спосіб і перевір його двома кліками.</li>
+        </ol>
+      </details>
+      <details><summary>Як це працює в коді</summary>
+        <p><code>isOn</code> зберігає стан лампи. Спочатку його значення <code>false</code> (вимкнено). Після кожного кліку знак <code>!</code> змінює значення на протилежне, а <code>renderLamp()</code> оновлює вигляд.</p>
+        <pre><code>const lamp = document.querySelector('#lamp');
+let isOn = false;
+
+function toggleLamp() {
+  isOn = !isOn;
+  renderLamp();
+}
+
+lamp.addEventListener('click', toggleLamp);</code></pre>
+      </details>
+    </aside>
+  </main>
+</body>
+</html>
