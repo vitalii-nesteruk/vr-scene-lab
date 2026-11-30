@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бібліотека дій і подій · VR Scene Lab</title>
+<style>
+body {max-width: 46rem; margin: auto; padding: 1.5rem; font: 1rem/1.55 system-ui,sans-serif; color: #19373d; background: #f4f7f6}
+pre {padding: 1rem; background: #153039; color: white; border-radius: .5rem; overflow: auto}
+dt {font-weight: bold} dd {margin: 0 0 .7rem} a {color: #146574}
+</style>
+<h1>Бібліотека дій і подій</h1>
+<p>Подія відповідає на запитання «коли?», дія — «що має зробити фігура?». У стенді, маяку й учнівській сцені готові дії вже підключено під назвою <code>VRTools</code>.</p>
+<h2>Почни в браузері</h2>
+<ol>
+<li>Повернися на вкладку зі стендом або <a href="../index.html" target="_blank" rel="noopener">відкрий стенд</a>. У списку «Об’єкти» обери кулю.</li>
+<li>Розгорни «JavaScript: реакції фігури». Скопіюй увесь приклад нижче. Клацни всередині поля з JavaScript, виділи весь його текст і встав скопійоване.</li>
+<li>Натисни «Застосувати JS», а потім один раз клацни по кулі у 3D-сцені. Вона має підстрибнути й повернутися.</li>
+</ol>
+<pre><code>const figure = document.querySelector('#sphere');
+
+function bounce() {
+  VRTools.jump(figure, 1, 350);
+}
+
+VRTools.on(figure, VRTools.events.click, bounce);</code></pre>
+<p><strong>Перший експеримент.</strong> У рядку зі словом <code>jump</code> заміни <code>1</code> на <code>2</code>. Натисни «Застосувати JS» ще раз і клацни по кулі. Тепер висота стрибка становить два метри. Число <code>350</code> задає час підйому в мілісекундах.</p>
+<details><summary>Як прочитати цей код?</summary>
+<ul><li><code>id="sphere"</code> у полі HTML — ім’я кулі. Запис <code>document.querySelector('#sphere')</code> знаходить її за цим ім’ям. <code>const figure</code> дає знайденій кулі коротку назву <code>figure</code> для решти прикладу. Для куба обери куб у списку й заміни <code>'#sphere'</code> на <code>'#cube'</code>.</li>
+<li><code>function bounce()</code> дає реакції назву. Між фігурними дужками записано, що зробити. <code>VRTools.jump(...)</code> викликає готову дію з бібліотеки, а в круглих дужках ми передаємо їй фігуру, висоту й час.</li>
+<li><code>VRTools.on(figure, VRTools.events.click, bounce)</code> читається так: «Для цієї фігури після кліку виконай bounce». У цьому рядку пишемо <code>bounce</code> без дужок, щоб передати функцію для майбутнього кліку.</li></ul>
+</details>
+<h2>Коли запускати дію</h2>
+<ul>
+<li><code>VRTools.events.click</code> — клік по фігурі.</li>
+<li><code>VRTools.events.enter</code> та <code>VRTools.events.leave</code> — курсор потрапив на фігуру або покинув її.</li>
+<li><code>VRTools.events.dragStart</code> та <code>VRTools.events.dragEnd</code> — початок і завершення перетягування фігури в основному редакторі.</li>
+</ul>
+<h2>Що може зробити фігура</h2>
+<dl>
+<dt><code>VRTools.jump(figure, 1, 350)</code></dt><dd>Піднятися на 1 метр за 350 мілісекунд і повернутися за стільки ж. <code>VRTools.cancelJump(figure)</code> достроково повертає фігуру до початкової позиції стрибка.</dd>
+<dt><code>VRTools.setColor(figure, '#ffcc00')</code></dt><dd>Змінити колір на жовтий.</dd>
+<dt><code>VRTools.pulse(figure, true)</code></dt><dd>Почати плавно збільшуватися й зменшуватися. Підстав <code>false</code>, щоб відновити початковий розмір.</dd>
+<dt><code>VRTools.renderLamp(figure, isOn)</code></dt><dd>Показати переданий стан. За значення <code>true</code> фігура стає жовтою, за <code>false</code> — темною. Можна передати власні кольори й увімкнути пульсацію, як у маяку.</dd>
+</dl>
+<h2>Від стрибка до перемикача</h2>
+<p>У тому самому полі JS заміни весь попередній приклад цим і натисни «Застосувати JS». Після першого кліку куля має стати жовтою, після другого — темною. Змінна isOn запам’ятовує стан між кліками. Перший виклик renderLamp показує початковий стан, а виклик усередині функції показує результат кожного перемикання.</p>
+<pre><code>const figure = document.querySelector('#sphere');
+let isOn = false;
+VRTools.renderLamp(figure, isOn);
+
+function toggleLamp() {
+  isOn = !isOn;
+  VRTools.renderLamp(figure, isOn);
+}
+
+VRTools.on(figure, VRTools.events.click, toggleLamp);</code></pre>
+<p><code>let isOn = false</code> означає «спочатку вимкнено». У рядку <code>isOn = !isOn</code> знак <code>!</code> бере протилежне значення, а <code>=</code> записує його назад. Так куля пам’ятає стан до наступного кліку.</p>
+<details><summary>Як налаштувати власний маяк?</summary>
+<p>У прикладі вище двічі зустрічається <code>VRTools.renderLamp(figure, isOn);</code>. Заміни обидва виклики таким рядком і застосуй код. Увімкнена куля стане зеленою і пульсуватиме. Вимкнена стане синьою й повернеться до свого розміру.</p>
+<pre><code>VRTools.renderLamp(figure, isOn, {
+  onColor: '#00cc66', offColor: '#224477', pulsate: true
+});</code></pre>
+</details>
+<h2>Як працювати у власних файлах</h2>
+<ol>
+<li>На сторінці <a href="https://github.com/vitalii-nesteruk/vr-scene-lab">репозиторію</a> обери <b>Code → Download ZIP</b> або візьми ZIP від учителя. Розпакуй весь архів. Папки <code>student</code> і <code>lib</code> мають лежати поруч.</li>
+<li>Відкрий <code>student/index.html</code> у браузері з доступом до інтернету, а <code>student/interactions.js</code> — у редакторі коду, наприклад <a href="https://code.visualstudio.com/download">VS Code</a>.</li>
+<li>Для першої зміни знайди в JS рядок <code>VRTools.jump(sphere, 1, 350);</code> і заміни 1 на 2. Збережи файл, онови вкладку учнівської сцени й клацни по кулі. Тут результат зберігається у файлі. У стенді зміни через панель діють до перезавантаження.</li>
+</ol>
+<p>Візьми <a href="../student/index.html">учнівську сцену</a> за основу. У її HTML ці рядки стоять після підключення A-Frame. Перший завантажує бібліотеку, другий — твої реакції. У шаблоні обидва підключення вже є. Шлях <code>../lib/</code> означає «піднятися з папки student на рівень вище й відкрити папку lib». Для кліків у цій сцені додай фігурі клас interactive.</p>
+<pre><code>&lt;script defer src="../lib/vr-actions.js"&gt;&lt;/script&gt;
+&lt;script defer src="interactions.js"&gt;&lt;/script&gt;</code></pre>
+<details><summary>Якщо фігура не реагує</summary>
+<ul><li>У стенді звір обрану фігуру з її id у коді. Для початкової кулі потрібен саме <code>'#sphere'</code>. Після кожної правки натискай «Застосувати JS» і перевір повідомлення під полем.</li>
+<li>У локальній сцені перевір, чи збережено файл і чи відкрито саме <code>student/index.html</code>. Для нової фігури скопіюй <code>class="interactive"</code> з кулі та дай фігурі власний id.</li></ul></details>
+</html>
