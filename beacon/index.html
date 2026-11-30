@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Сигнальний маяк · VR Scene Lab</title>
   <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+  <script defer src="../lib/vr-actions.js"></script>
   <script defer src="beacon.js"></script>
   <style>
     * { box-sizing: border-box }
@@ -65,8 +66,19 @@ function toggleLamp() {
   renderLamp();
 }
 
-lamp.addEventListener('click', toggleLamp);</code></pre>
+VRTools.on(lamp, VRTools.events.click, toggleLamp);</code></pre>
+        <p><strong>Що робить renderLamp()?</strong> Це функція з нашого прикладу. Вона читає поточний стан і налаштування панелі. Передає їх бібліотеці, щоб та вибрала колір лампи й увімкнула або зупинила пульсацію. Потім оновлює підпис над кнопкою.</p>
+        <pre><code>function renderLamp() {
+  VRTools.renderLamp(lamp, isOn, {
+    onColor: onColor.value,
+    offColor: offColor.value,
+    pulsate: pulse.checked
+  });
+  state.textContent = isOn ? 'Лампу увімкнено' : 'Лампу вимкнено';
+}</code></pre>
+        <p>Наприклад, коли ти вибираєш новий колір, сторінка знову викликає renderLamp(). Лампа зберігає свій стан. Стан перемикає саме рядок <code>isOn = !isOn</code> у функції toggleLamp().</p>
       </details>
+      <p><a href="../lib/index.html" target="_blank" rel="noopener">Бібліотека дій і подій ↗</a></p>
     </aside>
   </main>
 </body>

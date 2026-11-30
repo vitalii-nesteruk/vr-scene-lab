@@ -7,16 +7,16 @@ function setup() {
   const sphere = document.querySelector('#sphere');
   const originalColor = sphere.getAttribute('color');
 
-  sphere.addEventListener('click', () => {
+  VRTools.on(sphere, VRTools.events.click, () => {
     VRTools.jump(sphere, 1, 350); // висота в метрах, час підйому в мс
   });
 
-  sphere.addEventListener('mouseenter', () => {
-    sphere.setAttribute('color', '#ffcc00');
+  VRTools.on(sphere, VRTools.events.enter, () => {
+    VRTools.setColor(sphere, '#ffcc00');
   });
 
-  sphere.addEventListener('mouseleave', () => {
-    sphere.setAttribute('color', originalColor);
+  VRTools.on(sphere, VRTools.events.leave, () => {
+    VRTools.setColor(sphere, originalColor);
   });
 
   // Спробуй додати реакцію кубу або циліндру за тим самим зразком.
