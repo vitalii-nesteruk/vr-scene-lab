@@ -174,6 +174,8 @@ figure.addEventListener('mouseleave', () => {
       <h1>Просторова сцена</h1>
       <nav class="vr-menu" aria-label="Навчальні матеріали">
         <a href="beacon/index.html" target="_blank" rel="noopener"><span aria-hidden="true">🚨</span> Режим «Сигнальний маяк» <span aria-hidden="true">↗</span></a>
+        <a href="practice/index.html" target="_blank" rel="noopener"><span aria-hidden="true">🔐</span> Кодовий замок <span aria-hidden="true">↗</span></a>
+        <a href="practice/index.html?mode=push" target="_blank" rel="noopener"><span aria-hidden="true">🎱</span> Зіткнення об’єктів <span aria-hidden="true">↗</span></a>
         <a href="lib/index.html" target="_blank" rel="noopener"><span aria-hidden="true">📖</span> Довідник дій і подій <span aria-hidden="true">↗</span></a>
       </nav>
       <p>Пересувай фігури мишкою та змінюй їхні розміри, поворот і колір у панелі.</p>
@@ -383,6 +385,21 @@ figure.addEventListener('mouseenter', highlight);</pre>
       if (!selected) return;
       const el = selected;
       const staged = [];
+      const contacts = [];
+      const editorTools = {
+        ...VRTools,
+        onCollision(first, second, callback) {
+          if (first !== el || !objects.includes(second) || typeof callback !== 'function') {
+            throw new Error('Для контакту вкажи обрану фігуру, іншу фігуру сцени та функцію');
+          }
+          const contact = {second, callback, cancelled: false};
+          contacts.push(contact);
+          return () => {
+            contact.cancelled = true;
+            contact.stop?.();
+          };
+        }
+      };
       const originalAdd = el.addEventListener;
       el.addEventListener = function(type, listener, options) {
         if (!Object.values(VRTools.events).includes(type)) throw new Error('Вибери подію з довідки');
@@ -390,12 +407,24 @@ figure.addEventListener('mouseenter', highlight);</pre>
         staged.push({type, listener, options});
       };
       try {
-        const make = new Function('jump', `"use strict";\n${jsCode.value}\n;return {cancelJump: typeof cancelJump === 'function' ? cancelJump : null, target: typeof figure === 'undefined' ? null : figure, onClick: typeof onClick === 'function' ? onClick : null, onMouseEnter: typeof onMouseEnter === 'function' ? onMouseEnter : null, onMouseLeave: typeof onMouseLeave === 'function' ? onMouseLeave : null, onDragStart: typeof onDragStart === 'function' ? onDragStart : null, onDragEnd: typeof onDragEnd === 'function' ? onDragEnd : null};`);
-        const handler = make((height, duration) => jumpOnClick(el, height, duration));
+        const make = new Function('jump', 'VRTools', `"use strict";\n${jsCode.value}\n;return {cancelJump: typeof cancelJump === 'function' ? cancelJump : null, target: typeof figure === 'undefined' ? null : figure, onClick: typeof onClick === 'function' ? onClick : null, onMouseEnter: typeof onMouseEnter === 'function' ? onMouseEnter : null, onMouseLeave: typeof onMouseLeave === 'function' ? onMouseLeave : null, onDragStart: typeof onDragStart === 'function' ? onDragStart : null, onDragEnd: typeof onDragEnd === 'function' ? onDragEnd : null};`);
+        const handler = make((height, duration) => jumpOnClick(el, height, duration), editorTools);
         if (handler.target !== el) throw new Error('Селектор figure має вказувати на обрану фігуру');
-        if (!staged.length && !['onClick', 'onMouseEnter', 'onMouseLeave', 'onDragStart', 'onDragEnd'].some(name => typeof handler[name] === 'function')) throw new Error('Додай функцію onClick, onMouseEnter, onMouseLeave, onDragStart або onDragEnd.');
+        if (!staged.length && !contacts.length && !['onClick', 'onMouseEnter', 'onMouseLeave', 'onDragStart', 'onDragEnd'].some(name => typeof handler[name] === 'function')) throw new Error('Додай функцію onClick, onMouseEnter, onMouseLeave, onDragStart або onDragEnd.');
         el.addEventListener = originalAdd;
         clearHandlers(el);
+        handler.contacts = contacts;
+        for (const contact of contacts) {
+          if (contact.cancelled) continue;
+          contact.stop = VRTools.onCollision(el, contact.second, (first, second) => {
+            try {
+              contact.callback(first, second);
+              refresh();
+            } catch (error) {
+              jsMessage.textContent = 'Помилка зіткнення: ' + error.message;
+            }
+          });
+        }
         handler.listeners = staged.map(({type, listener, options}) => {
           const wrapped = event => {
             try { listener.call(el, event); if (selected === el) refresh(); }
@@ -484,6 +513,7 @@ figure.addEventListener('mouseenter', highlight);</pre>
       drafts.delete(el.id);
       jsDrafts.delete(el.id);
       clearHandlers(el);
+      VRTools.reset(el);
       codeErrors.delete(el.id);
       for (const [key, value] of Object.entries(defaults.get(el.id))) el.setAttribute(key, value);
       applyObjectShadow(el);
@@ -634,6 +664,7 @@ figure.addEventListener('mouseenter', highlight);</pre>
       VRTools.pulse(el, false);
       stopJump(el);
       const handler = handlers.get(el.id);
+      for (const contact of handler?.contacts ?? []) contact.stop?.();
       for (const item of handler?.listeners ?? []) el.removeEventListener(item.type, item.wrapped, item.options);
       handlers.delete(el.id);
     }

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Практикум · VR Scene Lab</title>
+<script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+<script defer src="../lib/vr-actions.js"></script>
+<script defer src="practice.js"></script>
+<style>
+* {box-sizing:border-box}
+body {margin:0;font:16px/1.5 system-ui,sans-serif;background:#f5fafc;color:#173149}
+main {display:grid;grid-template-columns:minmax(0,1fr) min(440px,45vw)}
+a-scene[embedded] {height:100dvh;position:sticky;top:0;touch-action:none;background:#132c41}
+aside {padding:24px;min-width:0}
+nav {display:flex;justify-content:space-between;gap:12px}
+a,summary {color:#12626a;font-weight:600}
+h1 {font-size:1.65rem;line-height:1.2}
+button,summary {cursor:pointer}
+button {font:inherit;font-weight:600;background:#145d66;color:white;border:0;border-radius:7px;padding:9px 12px;margin:3px 0}
+button.secondary {background:#dceceb;color:#154951}
+pre {padding:14px;background:#153039;color:#fff;border-radius:9px;font:14px/1.8 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+input {font:inherit;width:12ch;background:#fff4cc;color:#153039;border:0;border-radius:4px;padding:1px 4px}
+output {display:block;margin:10px 0;font-weight:600;color:#145d66}
+details {border-top:1px solid #bedad8;padding:10px 0}
+@media(max-width:760px){main{display:block}a-scene[embedded]{height:38dvh;z-index:1}aside{padding:16px}}
+</style>
+<main>
+<a-scene embedded vr-mode-ui="enabled: false" background="color: #122b40">
+  <a-camera position="0 1.6 0" look-controls="enabled: false" wasd-controls="enabled: false"></a-camera>
+  <a-plane position="0 0 -5" rotation="-90 0 0" width="30" height="18" color="#477484"></a-plane>
+  <a-entity id="lock">
+    <a-box position="0 1.5 -6" width="2.8" height="3" depth=".1" color="#73eed7"></a-box>
+    <a-box id="door" position="0 1.5 -5.85" width="2.8" height="3" depth=".15" color="#476481"></a-box>
+    <a-box position="-1.55 1.6 -5.85" width=".3" height="3.2" depth=".4" color="#becfdf"></a-box>
+    <a-box position="1.55 1.6 -5.85" width=".3" height="3.2" depth=".4" color="#becfdf"></a-box>
+    <a-box position="0 3.15 -5.85" width="3.4" height=".3" depth=".4" color="#becfdf"></a-box>
+    <a-octahedron position="-1.35 .8 -4" radius=".48" color="#ef805e"></a-octahedron>
+    <a-octahedron position="0 .8 -4" radius=".48" color="#ef805e"></a-octahedron>
+    <a-octahedron position="1.35 .8 -4" radius=".48" color="#ef805e"></a-octahedron>
+  </a-entity>
+  <a-entity id="track">
+    <a-box position="0 .03 -5" width="8" height=".06" depth="1.4" color="#a9cbd3"></a-box>
+    <a-sphere id="ball" position="-1.6 .56 -5" radius=".5" color="#ffbd46"></a-sphere>
+    <a-box id="cube" position="0 .56 -5" color="#ef805e"></a-box>
+  </a-entity>
+</a-scene>
+<aside>
+<nav><a href="../index.html">До стенда</a><a href="../lib/index.html#practice" target="_blank" rel="noopener">Довідник ↗</a></nav>
+<h1></h1>
+<p id="task"></p>
+<form>
+<pre id="snippet"></pre>
+<button disabled>Застосувати JS</button>
+<button type="button" class="secondary" id="reset">Скинути сцену</button>
+</form>
+<output aria-live="polite">Завантаження сцени…</output>
+<details><summary>Підказка</summary><p id="hint"></p></details>
+<details><summary>Як перевірити результат?</summary><p id="check"></p></details>
+<button class="secondary" id="restore">Відновити початковий код</button>
+</aside>
+</main>
+</html>
